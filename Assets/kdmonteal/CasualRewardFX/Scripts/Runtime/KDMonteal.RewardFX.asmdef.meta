@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: a41b65cbb95864f7fad331ab528354d5
+AssemblyDefinitionImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 431750
+  packageName: Casual Reward & UI Juice FX
+  packageVersion: 1.0.0
+  assetPath: Assets/kdmonteal/CasualRewardFX/Scripts/Runtime/KDMonteal.RewardFX.asmdef
+  uploadId: 1054304

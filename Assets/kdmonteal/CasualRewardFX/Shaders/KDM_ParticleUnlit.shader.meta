@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 036537e5ff60847c6b9ed106f3737472
+ShaderImporter:
+  externalObjects: {}
+  defaultTextures: []
+  nonModifiableTextures: []
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 431750
+  packageName: Casual Reward & UI Juice FX
+  packageVersion: 1.0.0
+  assetPath: Assets/kdmonteal/CasualRewardFX/Shaders/KDM_ParticleUnlit.shader
+  uploadId: 1054304

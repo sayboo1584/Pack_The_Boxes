@@ -1,0 +1,9 @@
+{
+    "name": "KDMonteal.RewardFX",
+    "rootNamespace": "KDMonteal.RewardFX",
+    "references": ["UnityEngine.UI"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "autoReferenced": true
+}

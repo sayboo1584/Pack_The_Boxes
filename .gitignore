@@ -1,0 +1,13 @@
+/Library/
+/Temp/
+/Logs/
+/UserSettings/
+/Build/
+/Builds/
+/[Oo]bj/
+/.vs/
+*.csproj
+*.sln
+*.blend[0-9]
+/Assets/HIVEMIND/BunkerBuilder/URP/URP_BunkerBuilder.unitypackage
+/Assets/HIVEMIND/BunkerBuilder/URP/URP_BunkerBuilder.unitypackage.meta

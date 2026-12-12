@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee52271512a0504429547fc9fea712a4, type: 3}
+  m_Name: PusheenCushion
+  m_EditorClassIdentifier: Assembly-CSharp::PackTheBoxes.ItemDefinition
+  id: 8
+  displayName: "\uCFE0\uC158"
+  model: {fileID: -6689036041284674117, guid: 762e592eef0392740830d41b0cf17913, type: 3}
+  orderIcon: {fileID: 21300000, guid: 6eb588781e824806b343a0dde44f7afd, type: 3}
+  carton: {fileID: 0}
+  colliderInset: 0.006
+  modelOffset: {x: -0.009847104, y: 0.009793105, z: 0.14026815}
+  modelRotation: {x: 0, y: 0, z: 0}
+  modelScale: {x: 0.15, y: 0.15, z: 0.15}
+  dimensions: {x: 0.3, y: 0.14010808, z: 0.1678009}
+  weight: 0.38
+  impactSensitivity: 0.12
+  baseValue: 22

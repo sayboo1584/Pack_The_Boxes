@@ -1,0 +1,134 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d3427fc90195be4a94dbd53a7a7e597, type: 3}
+  m_Name: DayOne
+  m_EditorClassIdentifier: Assembly-CSharp::PackTheBoxes.ShiftDefinition
+  day: 1
+  durationSeconds: 270
+  quota: 240
+  rerollCooldown: 30
+  newOrderSeconds: 15
+  intake:
+  - item: {fileID: 11400000, guid: 1794f00a97e9ee740b4607f1dfb31d8c, type: 2}
+    count: 128
+  - item: {fileID: 11400000, guid: a2c17d3f40cac4249804b7f7b92b3a23, type: 2}
+    count: 91
+  - item: {fileID: 11400000, guid: 9d3a7d0ba0c2b994d97b0c12eed10e21, type: 2}
+    count: 96
+  - item: {fileID: 11400000, guid: 213c7feb6ad30904f91192e29fa35387, type: 2}
+    count: 50
+  - item: {fileID: 11400000, guid: b138d2dd7b0064b49aee484b381aefd7, type: 2}
+    count: 50
+  - item: {fileID: 11400000, guid: db6e379d4c6131c4bb8bbf138241e102, type: 2}
+    count: 20
+  - item: {fileID: 11400000, guid: 136372f0b3acfec41b7db27031b03f88, type: 2}
+    count: 20
+  - item: {fileID: 11400000, guid: 0e874059bb1aaf7409c7b696deeecfcb, type: 2}
+    count: 15
+  - item: {fileID: 11400000, guid: d17e60fcd65a54f49a566ff7c29ec265, type: 2}
+    count: 15
+  - item: {fileID: 11400000, guid: fb8a63bbf2da8b94a9f0e25ba9c5ae38, type: 2}
+    count: 15
+  recipes:
+  - items:
+    - {fileID: 11400000, guid: 1794f00a97e9ee740b4607f1dfb31d8c, type: 2}
+  - items:
+    - {fileID: 11400000, guid: a2c17d3f40cac4249804b7f7b92b3a23, type: 2}
+  - items:
+    - {fileID: 11400000, guid: 9d3a7d0ba0c2b994d97b0c12eed10e21, type: 2}
+  - items:
+    - {fileID: 11400000, guid: 1794f00a97e9ee740b4607f1dfb31d8c, type: 2}
+    - {fileID: 11400000, guid: 1794f00a97e9ee740b4607f1dfb31d8c, type: 2}
+  - items:
+    - {fileID: 11400000, guid: a2c17d3f40cac4249804b7f7b92b3a23, type: 2}
+    - {fileID: 11400000, guid: a2c17d3f40cac4249804b7f7b92b3a23, type: 2}
+  - items:
+    - {fileID: 11400000, guid: 1794f00a97e9ee740b4607f1dfb31d8c, type: 2}
+    - {fileID: 11400000, guid: a2c17d3f40cac4249804b7f7b92b3a23, type: 2}
+  - items:
+    - {fileID: 11400000, guid: 1794f00a97e9ee740b4607f1dfb31d8c, type: 2}
+    - {fileID: 11400000, guid: 9d3a7d0ba0c2b994d97b0c12eed10e21, type: 2}
+  - items:
+    - {fileID: 11400000, guid: a2c17d3f40cac4249804b7f7b92b3a23, type: 2}
+    - {fileID: 11400000, guid: 9d3a7d0ba0c2b994d97b0c12eed10e21, type: 2}
+  - items:
+    - {fileID: 11400000, guid: 9d3a7d0ba0c2b994d97b0c12eed10e21, type: 2}
+    - {fileID: 11400000, guid: 9d3a7d0ba0c2b994d97b0c12eed10e21, type: 2}
+  - items:
+    - {fileID: 11400000, guid: 1794f00a97e9ee740b4607f1dfb31d8c, type: 2}
+    - {fileID: 11400000, guid: 1794f00a97e9ee740b4607f1dfb31d8c, type: 2}
+    - {fileID: 11400000, guid: 1794f00a97e9ee740b4607f1dfb31d8c, type: 2}
+  - items:
+    - {fileID: 11400000, guid: 1794f00a97e9ee740b4607f1dfb31d8c, type: 2}
+    - {fileID: 11400000, guid: 1794f00a97e9ee740b4607f1dfb31d8c, type: 2}
+    - {fileID: 11400000, guid: a2c17d3f40cac4249804b7f7b92b3a23, type: 2}
+  - items:
+    - {fileID: 11400000, guid: 9d3a7d0ba0c2b994d97b0c12eed10e21, type: 2}
+    - {fileID: 11400000, guid: 9d3a7d0ba0c2b994d97b0c12eed10e21, type: 2}
+    - {fileID: 11400000, guid: 1794f00a97e9ee740b4607f1dfb31d8c, type: 2}
+  - items:
+    - {fileID: 11400000, guid: 213c7feb6ad30904f91192e29fa35387, type: 2}
+  - items:
+    - {fileID: 11400000, guid: b138d2dd7b0064b49aee484b381aefd7, type: 2}
+  - items:
+    - {fileID: 11400000, guid: 213c7feb6ad30904f91192e29fa35387, type: 2}
+    - {fileID: 11400000, guid: 1794f00a97e9ee740b4607f1dfb31d8c, type: 2}
+  - items:
+    - {fileID: 11400000, guid: 213c7feb6ad30904f91192e29fa35387, type: 2}
+    - {fileID: 11400000, guid: a2c17d3f40cac4249804b7f7b92b3a23, type: 2}
+  - items:
+    - {fileID: 11400000, guid: 213c7feb6ad30904f91192e29fa35387, type: 2}
+    - {fileID: 11400000, guid: 9d3a7d0ba0c2b994d97b0c12eed10e21, type: 2}
+  - items:
+    - {fileID: 11400000, guid: b138d2dd7b0064b49aee484b381aefd7, type: 2}
+    - {fileID: 11400000, guid: 1794f00a97e9ee740b4607f1dfb31d8c, type: 2}
+  - items:
+    - {fileID: 11400000, guid: b138d2dd7b0064b49aee484b381aefd7, type: 2}
+    - {fileID: 11400000, guid: a2c17d3f40cac4249804b7f7b92b3a23, type: 2}
+  - items:
+    - {fileID: 11400000, guid: b138d2dd7b0064b49aee484b381aefd7, type: 2}
+    - {fileID: 11400000, guid: 9d3a7d0ba0c2b994d97b0c12eed10e21, type: 2}
+  - items:
+    - {fileID: 11400000, guid: db6e379d4c6131c4bb8bbf138241e102, type: 2}
+  - items:
+    - {fileID: 11400000, guid: 136372f0b3acfec41b7db27031b03f88, type: 2}
+  - items:
+    - {fileID: 11400000, guid: db6e379d4c6131c4bb8bbf138241e102, type: 2}
+    - {fileID: 11400000, guid: 136372f0b3acfec41b7db27031b03f88, type: 2}
+  - items:
+    - {fileID: 11400000, guid: 0e874059bb1aaf7409c7b696deeecfcb, type: 2}
+  - items:
+    - {fileID: 11400000, guid: d17e60fcd65a54f49a566ff7c29ec265, type: 2}
+  - items:
+    - {fileID: 11400000, guid: fb8a63bbf2da8b94a9f0e25ba9c5ae38, type: 2}
+  - items:
+    - {fileID: 11400000, guid: 0e874059bb1aaf7409c7b696deeecfcb, type: 2}
+    - {fileID: 11400000, guid: d17e60fcd65a54f49a566ff7c29ec265, type: 2}
+  - items:
+    - {fileID: 11400000, guid: db6e379d4c6131c4bb8bbf138241e102, type: 2}
+    - {fileID: 11400000, guid: 1794f00a97e9ee740b4607f1dfb31d8c, type: 2}
+  - items:
+    - {fileID: 11400000, guid: 136372f0b3acfec41b7db27031b03f88, type: 2}
+    - {fileID: 11400000, guid: b138d2dd7b0064b49aee484b381aefd7, type: 2}
+  - items:
+    - {fileID: 11400000, guid: 0e874059bb1aaf7409c7b696deeecfcb, type: 2}
+    - {fileID: 11400000, guid: 213c7feb6ad30904f91192e29fa35387, type: 2}
+  - items:
+    - {fileID: 11400000, guid: d17e60fcd65a54f49a566ff7c29ec265, type: 2}
+    - {fileID: 11400000, guid: a2c17d3f40cac4249804b7f7b92b3a23, type: 2}
+  - items:
+    - {fileID: 11400000, guid: fb8a63bbf2da8b94a9f0e25ba9c5ae38, type: 2}
+    - {fileID: 11400000, guid: 9d3a7d0ba0c2b994d97b0c12eed10e21, type: 2}
+  destinations:
+  - NORTH
+  - SOUTH
+  - WEST

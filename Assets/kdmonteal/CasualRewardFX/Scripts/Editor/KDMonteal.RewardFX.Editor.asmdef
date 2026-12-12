@@ -1,0 +1,9 @@
+{
+    "name": "KDMonteal.RewardFX.Editor",
+    "rootNamespace": "KDMonteal.RewardFX.Editor",
+    "references": ["KDMonteal.RewardFX", "UnityEngine.UI"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "autoReferenced": true
+}

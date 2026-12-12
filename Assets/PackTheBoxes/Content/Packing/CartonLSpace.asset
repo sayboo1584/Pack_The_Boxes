@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de7ebc31d5cde4345ad4045373a3ab07, type: 3}
+  m_Name: CartonLSpace
+  m_EditorClassIdentifier: Assembly-CSharp::PackTheBoxes.CartonDefinition
+  innerSize: {x: 1.08, y: 0.9, z: 0.9}
+  wall: 0.024
+  sideTolerance: 0.02
+  topTolerance: 0.024
+  overlapTolerance: 0.012
+  impactMultiplier: 0.55
+  startingStock: 12
+  openedModel: {fileID: 7881864654587423385, guid: 3f20e35eeab59784a96d611db2b5160b, type: 3}
+  closedModel: {fileID: 6764019898714205150, guid: 57c9acc510ae1fb4bb6a617279d6e71b, type: 3}
+  closedModelSize: {x: 0.457201, y: 0.3098, z: 0.3556}
+  cardboard: {fileID: 2100000, guid: 4b2a2ff4be06437498611fc9d80a5144, type: 2}
+  tape: {fileID: 2100000, guid: 5a63f456c2842964cab5658a88c98a11, type: 2}
+  label: {fileID: 2100000, guid: 8874088dd0b53c141a117087b4e3f3fb, type: 2}

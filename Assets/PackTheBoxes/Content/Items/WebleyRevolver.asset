@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee52271512a0504429547fc9fea712a4, type: 3}
+  m_Name: WebleyRevolver
+  m_EditorClassIdentifier: Assembly-CSharp::PackTheBoxes.ItemDefinition
+  id: 10
+  displayName: "\uB9AC\uBCFC\uBC84"
+  model: {fileID: -6689036041284674117, guid: 79eaf95ebdc1c0947917e9b93859b12f, type: 3}
+  orderIcon: {fileID: 21300000, guid: 56331f990e9e405cacd293008920ba6b, type: 3}
+  carton: {fileID: 0}
+  colliderInset: 0.006
+  modelOffset: {x: 0.024515701, y: -0.000023798028, z: 0.05870114}
+  modelRotation: {x: 0, y: 0, z: 0}
+  modelScale: {x: 0.002, y: 0.002, z: 0.002}
+  dimensions: {x: 0.28, y: 0.042408664, z: 0.16384698}
+  weight: 1.05
+  impactSensitivity: 0.26
+  baseValue: 34
