@@ -50,6 +50,8 @@ namespace PackTheBoxes
         private readonly List<int> options = new();
         private readonly System.Random random = new();
         private readonly int routeCount;
+        private readonly int mixedOrderWeight;
+        private readonly int largeOrderWeight;
         private int nextRoute;
         private uint sequence;
         internal readonly DeliveryOrder[] Rows = new DeliveryOrder[Limit];
@@ -59,6 +61,8 @@ namespace PackTheBoxes
             recipes = plan.recipes;
             recipeCargo = Array.ConvertAll(recipes, OrderCargo.FromRecipe);
             routeCount = plan.destinations.Length;
+            mixedOrderWeight = Math.Max(1, plan.mixedOrderWeight);
+            largeOrderWeight = Math.Max(1, plan.largeOrderWeight);
             nextRoute = random.Next(routeCount);
             foreach (ItemDefinition item in supply)
             {
@@ -66,7 +70,7 @@ namespace PackTheBoxes
                 stock[item.id] = count + 1;
             }
             ResetRows();
-            Fill(0d);
+            Fill(0d, plan.openingSimpleOrders);
         }
 
         internal SavedOrder[] Capture(double now)
@@ -134,15 +138,21 @@ namespace PackTheBoxes
             return otherRoute ? DispatchResult.WrongRoute : DispatchResult.WrongCargo;
         }
 
-        internal static int Payout(IReadOnlyList<CargoLine> cargo, float boxCondition)
+        internal static int Payout(IReadOnlyList<CargoLine> cargo, float boxCondition, out int damageDeduction)
         {
             float total = 0f;
+            int undamaged = 0;
             foreach (CargoLine item in cargo)
+            {
+                undamaged += item.Value;
                 total += item.Value * ConditionRate(item.Condition);
-            return (int)Math.Round(total * ConditionRate(boxCondition), MidpointRounding.AwayFromZero);
+            }
+            int paid = (int)Math.Round(total * ConditionRate(boxCondition), MidpointRounding.AwayFromZero);
+            damageDeduction = undamaged - paid;
+            return paid;
         }
 
-        private void Fill(double newUntil)
+        private void Fill(double newUntil, int simpleRows = 0)
         {
             remaining.Clear();
             foreach (var pair in stock)
@@ -172,13 +182,36 @@ namespace PackTheBoxes
                 if (options.Count == 0)
                     continue;
 
-                int selected = options[random.Next(options.Count)];
+                int selected = PickRecipe(row < simpleRows);
                 int route = nextRoute;
                 nextRoute = (nextRoute + 1) % routeCount;
                 usedRecipes.Add(selected);
                 Reserve(recipes[selected], -1);
                 Rows[row] = new DeliveryOrder { Recipe = selected, Route = route, Sequence = ++sequence, NewUntil = newUntil };
             }
+        }
+
+        private int PickRecipe(bool preferSingle)
+        {
+            int shortest = int.MaxValue;
+            if (preferSingle)
+                foreach (int option in options)
+                    shortest = Math.Min(shortest, recipes[option].items.Length);
+
+            int total = 0;
+            int selected = options[0];
+            foreach (int option in options)
+            {
+                int count = recipes[option].items.Length;
+                if (preferSingle && count != shortest)
+                    continue;
+
+                int weight = count >= 3 ? largeOrderWeight : count == 2 ? mixedOrderWeight : 1;
+                total += weight;
+                if (random.Next(total) < weight)
+                    selected = option;
+            }
+            return selected;
         }
 
         private void Reserve(DeliveryRecipe recipe, int change)

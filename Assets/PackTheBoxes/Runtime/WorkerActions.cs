@@ -23,6 +23,16 @@ namespace PackTheBoxes
         private WorkerViewRig view;
         private ShiftController shift;
         private WorkshopFeedback feedback;
+        private WarehouseItem packingCulprit;
+        private WarehouseItem packingBlocker;
+        private float packingHighlightUntil;
+
+        internal void ReadPackingHighlight(out WarehouseItem culprit, out WarehouseItem blocker)
+        {
+            bool visible = Time.unscaledTime < packingHighlightUntil;
+            culprit = visible && packingCulprit != null && packingCulprit.IsAvailable ? packingCulprit : null;
+            blocker = visible && packingBlocker != null && packingBlocker.IsAvailable ? packingBlocker : null;
+        }
         private float feedbackUntil;
 
         internal WorkshopFeedback Feedback => Time.unscaledTime < feedbackUntil ? feedback : WorkshopFeedback.None;
@@ -404,16 +414,20 @@ namespace PackTheBoxes
                 PlaceRpc(origin, direction);
         }
 
-        internal void ReportFeedback(WorkshopFeedback message)
+        internal void ReportFeedback(WorkshopFeedback message, WarehouseItem culprit = null, WarehouseItem blocker = null)
         {
             if (standalone || IsOwner)
-                SetFeedback(message);
+                SetFeedback(message, culprit, blocker);
             else if (IsSpawned && IsServer)
-                FeedbackRpc((byte)message);
+                FeedbackRpc((byte)message, culprit != null && culprit.IsSpawned ? culprit.NetworkObjectId : ulong.MaxValue,
+                    blocker != null && blocker.IsSpawned ? blocker.NetworkObjectId : ulong.MaxValue);
         }
 
-        private void SetFeedback(WorkshopFeedback message)
+        private void SetFeedback(WorkshopFeedback message, WarehouseItem culprit = null, WarehouseItem blocker = null)
         {
+            packingCulprit = culprit;
+            packingBlocker = blocker;
+            packingHighlightUntil = Time.unscaledTime + 1.5f;
             feedback = message;
             feedbackUntil = Time.unscaledTime + 2.6f;
             if (message == WorkshopFeedback.ShopPurchased)
@@ -597,7 +611,12 @@ namespace PackTheBoxes
         private void PlaceRpc(Vector3 origin, Vector3 direction) => Place(origin, direction);
 
         [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server)]
-        private void FeedbackRpc(byte message) => SetFeedback((WorkshopFeedback)message);
+        private void FeedbackRpc(byte message, ulong culprit, ulong blocker) =>
+            SetFeedback((WorkshopFeedback)message, FindFeedbackItem(culprit), FindFeedbackItem(blocker));
+
+        private WarehouseItem FindFeedbackItem(ulong id) =>
+            id != ulong.MaxValue && NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(id, out var target)
+                ? target.GetComponent<WarehouseItem>() : null;
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         private void SelectRpc(int index) => SelectInventorySlot(index);
@@ -658,8 +677,13 @@ namespace PackTheBoxes
 
         private void Pickup(WarehouseItem item, Vector3 origin, Vector3 direction)
         {
-            if (item == null || !item.IsAvailable || !ValidAim(origin, direction))
+            if (!ValidAim(origin, direction))
                 return;
+            if (item == null || !item.IsAvailable)
+            {
+                ReportFeedback(WorkshopFeedback.ItemUnavailable);
+                return;
+            }
 
             InspectAim(origin, direction, out WarehouseItem seen, out _, out _);
             if (seen != item)
@@ -808,7 +832,7 @@ namespace PackTheBoxes
             float cost = maxCost * Mathf.Lerp(0.2f, 1f, charge);
             authorityStamina = Mathf.Max(0f, authorityStamina - cost);
             float weightFactor = 1f / (1f + item.CarryWeight * 0.085f);
-            float speed = Mathf.Lerp(settings.shortThrowSpeed, settings.fullThrowSpeed, charge) * weightFactor;
+            float speed = Mathf.Lerp(settings.shortThrowSpeed * .68f, settings.fullThrowSpeed, charge * charge) * weightFactor;
             Vector3 velocity = direction * speed + Vector3.up * (charge * 0.85f);
             Vector3 spin = (Vector3.Cross(Vector3.up, direction) * 2.5f + Random.insideUnitSphere) *
                 Mathf.Lerp(0.45f, 2.2f, charge);

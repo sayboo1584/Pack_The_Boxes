@@ -20,7 +20,7 @@ namespace PackTheBoxes
         private WarehouseHud hud;
         private GameObject gripRoot;
         private GameObject heldModel;
-        private GameObject throwHand;
+        private FirstPersonWorkerArm viewArm;
         private float viewDraw;
         private float viewReach;
         private float viewHandCarry;
@@ -61,8 +61,9 @@ namespace PackTheBoxes
             gripRoot = new GameObject("Held item");
             if (settings.throwMotion != null && settings.throwMotion.viewHand != null)
             {
-                throwHand = Instantiate(settings.throwMotion.viewHand, view, false);
-                throwHand.SetActive(false);
+                var viewModel = Instantiate(settings.throwMotion.viewHand, view, false);
+                viewArm = viewModel.GetComponent<FirstPersonWorkerArm>();
+                viewModel.SetActive(false);
             }
             RefreshGripParent();
             PositionCamera(0f);
@@ -206,7 +207,7 @@ namespace PackTheBoxes
             tilt = Quaternion.Euler(carryAngles * carryBlend) * tilt;
             gripRoot.transform.SetLocalPositionAndRotation(position, tilt * actions.Grip);
 
-            if (throwHand == null)
+            if (viewArm == null)
                 return;
 
             float carryTarget = holding || pose.Releasing ? 1f : 0f;
@@ -216,11 +217,11 @@ namespace PackTheBoxes
             // Retract only the hand in camera space so the held item keeps its own pose.
             float visibility = pose.Punching ? pose.Weight : viewHandCarry;
             float stow = 1f - Mathf.SmoothStep(0f, 1f, visibility);
-            throwHand.transform.SetLocalPositionAndRotation(
-                position + tilt * motion.viewHandOffset + motion.viewHandStowOffset * stow,
-                tilt * Quaternion.Euler(motion.viewHandAngles + motion.viewHandStowAngles * stow));
-            throwHand.transform.localScale = Vector3.one * motion.viewHandScale;
-            throwHand.SetActive(visibility > 0f);
+            viewArm.gameObject.SetActive(visibility > 0f);
+            if (visibility > 0f)
+                viewArm.Pose(position + tilt * motion.viewHandOffset + motion.viewHandStowOffset * stow,
+                    tilt * Quaternion.Euler(motion.viewHandAngles + motion.viewHandStowAngles * stow),
+                    motion.viewHandScale);
         }
 
         public void SetInputEnabled(bool value)
@@ -263,8 +264,8 @@ namespace PackTheBoxes
                 ? .56f / Mathf.Max(.1f, Mathf.Abs(parent.lossyScale.x)) : .56f);
             gripRoot.SetActive(inputEnabled && (!cameraRig.ThirdPerson || hand != null));
             viewHandCarry = 0f;
-            if (throwHand != null)
-                throwHand.SetActive(false);
+            if (viewArm != null)
+                viewArm.gameObject.SetActive(false);
         }
 
         private void ReadWorkInput()
@@ -358,8 +359,8 @@ namespace PackTheBoxes
         {
             if (gripRoot != null)
                 Destroy(gripRoot);
-            if (throwHand != null)
-                Destroy(throwHand);
+            if (viewArm != null)
+                Destroy(viewArm.gameObject);
             if (hud != null)
                 hud.Dispose();
         }

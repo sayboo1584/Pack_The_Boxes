@@ -130,6 +130,7 @@ MonoBehaviour:
     E\uB97C \uB2E4\uC2DC \uB204\uB974\uBA74 \uB9C8\uAC10\uD569\uB2C8\uB2E4."
   startingWallet: 150
   intakeBatchSize: 4
+  onlineIntakeBatchSize: 3
   intakeBatchInterval: 0.17
   intakeProtectedBudget: 56
   intakeDropRadius: 2.3
@@ -180,7 +181,7 @@ MonoBehaviour:
   shopPurchased: "\uBCF4\uAE09\uD488\uC744 \uAD6C\uB9E4\uD588\uC2B5\uB2C8\uB2E4."
   shopCloseLabel: "\uB2EB\uAE30 \xB7 Esc"
   cartonRefillPrices: 0f00000019000000230000002d000000
-  sixSlotPrice: 120
+  sixSlotPrice: 165
   eightSlotPrice: 260
   eyeHeight: 1.72
   lookSensitivity: 2.2

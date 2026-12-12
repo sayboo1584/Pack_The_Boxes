@@ -11,8 +11,9 @@ GameObject:
   - component: {fileID: 5726681407863991416}
   - component: {fileID: 8757660809472925158}
   - component: {fileID: 3319505375058414555}
+  - component: {fileID: 1146753226589147321}
   m_Layer: 0
-  m_Name: First Person Throw Hand
+  m_Name: First Person Worker Arm
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -40,7 +41,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6877810669189294541}
-  m_Mesh: {fileID: 4300000, guid: cf31fb54d79dee74c9d20b44a2e626fb, type: 2}
+  m_Mesh: {fileID: 0}
 --- !u!23 &3319505375058414555
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -66,7 +67,9 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: -1669226891171443964, guid: 21889e1e0ec43ee4287e965e4e8dc4fd, type: 3}
+  - {fileID: 2100000, guid: 073d5193cda649f5b39749d6d2fecfae, type: 2}
+  - {fileID: 2100000, guid: 14a55322cb5d40afb604684474e7a8d1, type: 2}
+  - {fileID: 2100000, guid: 8ffc0cfbdfdf4a019a64987ac1ab7bc7, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -90,3 +93,20 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &1146753226589147321
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6877810669189294541}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e9c6a2824bc4d2ea7bb6ade2031fcbd, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  shoulder: {x: 0.4, y: -0.54, z: 0.36}
+  elbowDirection: {x: 0.65, y: -1, z: 0}
+  upperArmLength: 0.36
+  forearmLength: 0.42
+  armWidth: 0.078

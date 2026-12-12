@@ -97,6 +97,11 @@ namespace PackTheBoxes
         public string shiftFailed = "할당량 미달 · 게임 오버 · Esc 메뉴";
         public string quotaTitle = "일일 할당량";
         public string quotaReached = "할당량 달성!";
+        public string itemUnavailable = "이 물건은 이미 이동했어요.";
+        public string packingChanged = "다른 작업자가 이 박스를 처리 중이에요.";
+        public string receiptDamageFormat = "손상 -${0}";
+        public string shiftReportPassed = "교대 성공";
+        public string shiftReportBreakdown = "정상 {0}건   오배송 {1}건   손상 -${2}";
         public string walletLabel = "팀 보유금";
         public string orderWaiting = "주문 대기";
         public string newOrderTag = "NEW!";
@@ -114,6 +119,7 @@ namespace PackTheBoxes
         [Min(0)] public int startingWallet = 150;
         [Header("Intake")]
         [Range(1, 8)] public int intakeBatchSize = 4;
+        [Range(1, 8)] public int onlineIntakeBatchSize = 3;
         [Min(.05f)] public float intakeBatchInterval = .17f;
         [Range(12, 120)] public int intakeProtectedBudget = 56;
         [Min(.4f)] public float intakeDropRadius = 2.30f;
@@ -220,6 +226,8 @@ namespace PackTheBoxes
             WorkshopFeedback.NoSpace => noSlotMessage,
             WorkshopFeedback.EmptyCarton => emptyCartonMessage,
             WorkshopFeedback.Protrudes => protrudesMessage,
+            WorkshopFeedback.ItemUnavailable => itemUnavailable,
+            WorkshopFeedback.PackingChanged => packingChanged,
             WorkshopFeedback.Overlap => overlapMessage,
             WorkshopFeedback.NestedCarton => nestedCartonMessage,
             WorkshopFeedback.PutOnFloor => placementMessage,

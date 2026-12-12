@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Unity.Netcode;
+using Unity.Profiling;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -26,6 +27,13 @@ namespace PackTheBoxes
         public int ReceiptAmount;
         public int ReceiptRoute;
         public double ReceiptUntil;
+        public int ReceiptDamage;
+        public int Delivered;
+        public int Misrouted;
+        public int DamageDeduction;
+        public int ReportTarget;
+        public int ReportRevenue;
+        public double ReportUntil;
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
@@ -44,6 +52,13 @@ namespace PackTheBoxes
             serializer.SerializeValue(ref ReceiptAmount);
             serializer.SerializeValue(ref ReceiptRoute);
             serializer.SerializeValue(ref ReceiptUntil);
+            serializer.SerializeValue(ref ReceiptDamage);
+            serializer.SerializeValue(ref Delivered);
+            serializer.SerializeValue(ref Misrouted);
+            serializer.SerializeValue(ref DamageDeduction);
+            serializer.SerializeValue(ref ReportTarget);
+            serializer.SerializeValue(ref ReportRevenue);
+            serializer.SerializeValue(ref ReportUntil);
         }
 
         public bool Equals(ShiftSnapshot other) => Phase == other.Phase && Day == other.Day &&
@@ -51,7 +66,10 @@ namespace PackTheBoxes
             SavedAtSeconds == other.SavedAtSeconds && Wallet == other.Wallet &&
             Revenue == other.Revenue && Deadline == other.Deadline && RerollAt == other.RerollAt &&
             QuotaUntil == other.QuotaUntil && Receipt == other.Receipt && ReceiptResult == other.ReceiptResult &&
-            ReceiptAmount == other.ReceiptAmount && ReceiptRoute == other.ReceiptRoute && ReceiptUntil == other.ReceiptUntil;
+            ReceiptAmount == other.ReceiptAmount && ReceiptRoute == other.ReceiptRoute && ReceiptUntil == other.ReceiptUntil &&
+            ReceiptDamage == other.ReceiptDamage && Delivered == other.Delivered && Misrouted == other.Misrouted &&
+            DamageDeduction == other.DamageDeduction && ReportTarget == other.ReportTarget &&
+            ReportRevenue == other.ReportRevenue && ReportUntil == other.ReportUntil;
     }
 
     [RequireComponent(typeof(NetworkObject))]
@@ -64,6 +82,8 @@ namespace PackTheBoxes
         private bool local;
         private WarehouseCargoPool cargoPool;
         private const int MaximumCargo = 500;
+        private static readonly ProfilerMarker IntakeMarker = new("Warehouse.Intake");
+        private static readonly ProfilerMarker CargoPhysicsMarker = new("Warehouse.CargoPhysics");
         private readonly Vector3[] batchPositions = new Vector3[8];
         private readonly float[] batchRadii = new float[8];
         private DeliveryOrders orders;
@@ -194,7 +214,12 @@ namespace PackTheBoxes
 
                     online?.SetJoinWindow(false);
                     shelf.ClearPrepWithdrawals();
-                     state.Phase = (byte)ShiftPhase.Working;
+                    PrioritizeOpeningIntake();
+                    state.Delivered = 0;
+                    state.Misrouted = 0;
+                    state.DamageDeduction = 0;
+                    state.ReportUntil = 0;
+                    state.Phase = (byte)ShiftPhase.Working;
                     state.Deadline = Now + Plan.durationSeconds;
                     nextDrop = Now;
                     Write(state);
@@ -272,7 +297,19 @@ namespace PackTheBoxes
             ShiftSnapshot state = Current;
             PlayWorldSound(WarehouseSound.Belt, carton.transform.position, .65f);
             DispatchResult disposition = orders.Dispatch(cargo, route, Now + Plan.newOrderSeconds);
-            int paid = disposition == DispatchResult.Paid ? DeliveryOrders.Payout(cargo, carton.ShellCondition) : 0;
+            int damage = 0;
+            int paid = 0;
+            if (disposition == DispatchResult.Paid)
+            {
+                paid = DeliveryOrders.Payout(cargo, carton.ShellCondition, out damage);
+                state.Delivered++;
+                state.DamageDeduction += damage;
+            }
+            else
+            {
+                state.Misrouted++;
+            }
+            state.ReceiptDamage = damage;
             state = AddRevenue(state, paid);
             state.Receipt++;
             state.ReceiptAmount = paid;
@@ -375,7 +412,8 @@ namespace PackTheBoxes
             if (!IsAuthority || Phase != ShiftPhase.Working)
                 return;
 
-            cargoPool.StepPhysics();
+            using (CargoPhysicsMarker.Auto())
+                cargoPool.StepPhysics();
             ProcessContacts();
         }
 
@@ -384,8 +422,10 @@ namespace PackTheBoxes
             if (intakeIndex >= intake.Count || Now < nextDrop)
                 return;
 
+            using var sample = IntakeMarker.Auto();
             int remainingBudget = settings.intakeProtectedBudget - cargoPool.ProtectedCount;
-            int batchSize = Mathf.Min(Mathf.Min(batchPositions.Length, settings.intakeBatchSize),
+            int burst = IsSpawned ? settings.onlineIntakeBatchSize : settings.intakeBatchSize;
+            int batchSize = Mathf.Min(Mathf.Min(batchPositions.Length, Mathf.Max(1, burst)),
                 Mathf.Min(remainingBudget, intake.Count - intakeIndex));
             nextDrop = Now + settings.intakeBatchInterval;
             if (batchSize <= 0)
@@ -406,6 +446,28 @@ namespace PackTheBoxes
                     Random.Range(-.24f, .24f));
                 item.Body.angularVelocity = Random.insideUnitSphere * 3.1f;
                 intakeIndex++;
+            }
+        }
+
+        private void PrioritizeOpeningIntake()
+        {
+            int next = 0;
+            int rows = Mathf.Min(Plan.openingSimpleOrders, orders.Rows.Length);
+            for (int row = 0; row < rows && next < intake.Count; row++)
+            {
+                int recipe = orders.Rows[row].Recipe;
+                if (recipe < 0)
+                    continue;
+                foreach (ItemDefinition item in Plan.recipes[recipe].items)
+                {
+                    if (item == null || next >= intake.Count)
+                        break;
+                    int found = intake.FindIndex(next, candidate => candidate.Definition.id == item.id);
+                    if (found < 0)
+                        continue;
+                    (intake[next], intake[found]) = (intake[found], intake[next]);
+                    next++;
+                }
             }
         }
 
@@ -444,7 +506,7 @@ namespace PackTheBoxes
             return Mathf.RoundToInt(plan.quota * (1f + Mathf.Max(0, players - 1) * settings.quotaPerExtraWorker));
         }
 
-        private void Prepare(int day, int wallet, CampaignCheckpoint resume = null)
+        private void Prepare(int day, int wallet, CampaignCheckpoint resume = null, ShiftSnapshot previous = default)
         {
             ShiftDefinition plan = settings.GetDay(day);
             intake.Clear();
@@ -460,7 +522,13 @@ namespace PackTheBoxes
                 Day = day,
                 TargetQuota = CalculateQuota(plan),
                 Wallet = wallet,
-                RerollAt = resume == null ? 0d : now + resume.rerollRemaining
+                RerollAt = resume == null ? 0d : now + resume.rerollRemaining,
+                Delivered = previous.Delivered,
+                Misrouted = previous.Misrouted,
+                DamageDeduction = previous.DamageDeduction,
+                ReportTarget = previous.TargetQuota,
+                ReportRevenue = previous.Revenue,
+                ReportUntil = previous.TargetQuota > 0 ? now + 9d : 0d
             };
 
             closingConfirmation.Clear();
@@ -560,7 +628,7 @@ namespace PackTheBoxes
             if (success && state.Day < settings.LastDay)
             {
                 resetWorld();
-                Prepare(state.Day + 1, state.Wallet);
+                Prepare(state.Day + 1, state.Wallet, previous: state);
                 online?.SetJoinWindow(true);
                 return;
             }
@@ -712,7 +780,10 @@ namespace PackTheBoxes
                     DispatchResult.WrongRoute => settings.receiptWrongRoute,
                     _ => settings.receiptWrongCargo
                 };
-                return $"{route}   {message}   +${state.ReceiptAmount}";
+                string receipt = $"{route}   {message}   +${state.ReceiptAmount}";
+                return state.ReceiptDamage > 0
+                    ? receipt + "   " + WarehouseText.Format(settings.receiptDamageFormat, "손상 -${0}", state.ReceiptDamage)
+                    : receipt;
             }
         }
 

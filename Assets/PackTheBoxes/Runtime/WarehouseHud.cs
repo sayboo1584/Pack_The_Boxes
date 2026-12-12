@@ -162,7 +162,8 @@ namespace PackTheBoxes
                 charge.fillAmount = worker.Charge;
 
             worker.ReadAim(out WarehouseItem next, out Carton carton, out ShelfBin bin);
-            outline.Show(next);
+            worker.ReadPackingHighlight(out WarehouseItem culprit, out WarehouseItem blocker);
+            outline.Show(culprit != null ? culprit : blocker != null ? blocker : next, blocker);
             if (orderCards != null)
             {
                 int aimedItem = next != null && next.Carton == null ? next.Definition.id : 0;

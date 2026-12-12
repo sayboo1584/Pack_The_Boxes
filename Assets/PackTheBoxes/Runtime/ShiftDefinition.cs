@@ -24,6 +24,9 @@ namespace PackTheBoxes
         [Min(1)] public int quota = 240;
         [Min(0)] public int rerollCooldown = 30;
         [Min(0)] public int newOrderSeconds = 15;
+        [Range(0, DeliveryOrders.Limit)] public int openingSimpleOrders;
+        [Range(1, 8)] public int mixedOrderWeight = 2;
+        [Range(1, 8)] public int largeOrderWeight = 1;
         public IntakeLine[] intake = Array.Empty<IntakeLine>();
         public DeliveryRecipe[] recipes = Array.Empty<DeliveryRecipe>();
 

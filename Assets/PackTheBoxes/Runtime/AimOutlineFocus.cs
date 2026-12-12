@@ -12,17 +12,24 @@ namespace PackTheBoxes
         }
 
         private WarehouseItem target;
+        private WarehouseItem secondary;
         internal readonly List<Draw> Draws = new();
 
-        internal void Show(WarehouseItem item)
+        internal void Show(WarehouseItem item, WarehouseItem other = null)
         {
-            if (item == target && item != null)
-                return;
-            if (item == null && Draws.Count == 0)
+            if (item == target && other == secondary && (item != null || other != null || Draws.Count == 0))
                 return;
 
             target = item;
+            secondary = other;
             Draws.Clear();
+            Append(item);
+            if (other != item)
+                Append(other);
+        }
+
+        private void Append(WarehouseItem item)
+        {
             if (item == null || item.VisualRoot == null)
                 return;
 

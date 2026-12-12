@@ -78,7 +78,10 @@ namespace PackTheBoxes
             foreach (ShiftStation station in stations)
                 station.Bind(shift);
             foreach (DispatchSensor lane in dispatchLanes)
+            {
                 lane.Shift = shift;
+                lane.SetRouteColor(DestinationColor(lane.Route));
+            }
         }
 
         internal void Unbind(ShiftController shift)

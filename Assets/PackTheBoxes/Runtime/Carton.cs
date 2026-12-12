@@ -8,7 +8,7 @@ namespace PackTheBoxes
     internal enum WorkshopFeedback : byte
     {
         None, NoSpace, EmptyCarton, Protrudes, Overlap, NestedCarton, PutOnFloor, LoadedCarton, Sealed, Opened,
-        IntakeStarted, OrdersRerolled, RerollWaiting, BeginIntakeFirst, ConfirmClose, ShopClosed, ShopNoMoney, ShopPurchased, SaveFailed
+        IntakeStarted, OrdersRerolled, RerollWaiting, BeginIntakeFirst, ConfirmClose, ShopClosed, ShopNoMoney, ShopPurchased, SaveFailed, ItemUnavailable, PackingChanged
     }
 
     internal enum CartonPhase : byte { Open, Sealing, Sealed }
@@ -47,6 +47,7 @@ namespace PackTheBoxes
         internal const float SealingSeconds = 0.5f;
         private readonly NetworkVariable<CartonStatus> replicated = new();
         private readonly List<WarehouseItem> candidates = new();
+        private Collider[] scanHits = new Collider[24];
         private readonly List<PackedItem> contents = new();
         private readonly List<BoxCollider> walls = new();
         private CartonStatus offline;
@@ -58,6 +59,7 @@ namespace PackTheBoxes
         private float finishAt;
         private WorkerActions packer;
         private bool dispatched;
+        private float nextLoadSound;
 
         internal CartonDefinition Spec => shell.Definition.carton;
         internal CartonStatus Status => IsSpawned ? replicated.Value : offline;
@@ -113,8 +115,13 @@ namespace PackTheBoxes
         internal void RequestPacking(WorkerActions worker, uint expectedRevision)
         {
             CartonStatus status = Status;
-            if (!shell.HasSimulation || !CanInteract || expectedRevision != status.Revision || Phase == CartonPhase.Sealing)
+            if (!shell.HasSimulation)
                 return;
+            if (!CanInteract || expectedRevision != status.Revision || Phase == CartonPhase.Sealing)
+            {
+                worker.ReportFeedback(WorkshopFeedback.PackingChanged);
+                return;
+            }
 
             if (Phase == CartonPhase.Sealed)
             {
@@ -123,10 +130,10 @@ namespace PackTheBoxes
                 return;
             }
 
-            WorkshopFeedback failure = InspectContents();
+            WorkshopFeedback failure = InspectContents(out var culprit, out var blocking);
             if (failure != WorkshopFeedback.None)
             {
-                worker.ReportFeedback(failure);
+                worker.ReportFeedback(failure, culprit, blocking);
                 return;
             }
 
@@ -140,7 +147,7 @@ namespace PackTheBoxes
             if (Phase != CartonPhase.Sealing || !shell.HasSimulation || Time.time < finishAt)
                 return;
 
-            WorkshopFeedback result = InspectContents();
+            WorkshopFeedback result = InspectContents(out var culprit, out var blocking);
             if (result != WorkshopFeedback.None)
             {
                 SetStatus(CartonPhase.Open, 0, 0f);
@@ -152,8 +159,20 @@ namespace PackTheBoxes
             }
 
             if (packer != null)
-                packer.ReportFeedback(result);
+                packer.ReportFeedback(result, culprit, blocking);
             packer = null;
+        }
+
+        private void OnTriggerEnter(Collider other)
+        {
+            if (!shell.HasSimulation || Phase != CartonPhase.Open || !CanInteract || Time.time < nextLoadSound ||
+                other.attachedRigidbody == null ||
+                !other.attachedRigidbody.TryGetComponent(out WarehouseItem item) ||
+                !item.IsAvailable || item.Carton != null || !interior.bounds.Intersects(item.Shape.bounds))
+                return;
+
+            nextLoadSound = Time.time + .18f;
+            WarehouseAudio.Active?.OfferImpact(WarehouseSound.ImpactSoft, item.Shape.bounds.center, 4f, item.Definition.weight);
         }
 
         private void SealContents(IReadOnlyList<WarehouseItem> items)
@@ -239,8 +258,10 @@ namespace PackTheBoxes
                     item.Shape, item.transform.position, item.transform.rotation, out _, out _);
         }
 
-        private WorkshopFeedback InspectContents()
+        private WorkshopFeedback InspectContents(out WarehouseItem culprit, out WarehouseItem blocking)
         {
+            culprit = null;
+            blocking = null;
             Scan();
             if (candidates.Count == 0)
                 return WorkshopFeedback.EmptyCarton;
@@ -251,7 +272,10 @@ namespace PackTheBoxes
                 if (item.Carton != null)
                     return WorkshopFeedback.NestedCarton;
                 if (!Fits(item))
+                {
+                    culprit = item;
                     return WorkshopFeedback.Protrudes;
+                }
 
                 for (int j = 0; j < i; j++)
                 {
@@ -259,7 +283,11 @@ namespace PackTheBoxes
                     if (Physics.ComputePenetration(item.Shape, item.transform.position, item.transform.rotation,
                         other.Shape, other.transform.position, other.transform.rotation, out _, out float depth) &&
                         depth > Spec.overlapTolerance)
+                    {
+                        culprit = item;
+                        blocking = other;
                         return WorkshopFeedback.Overlap;
+                    }
                 }
             }
             return WorkshopFeedback.None;
@@ -268,11 +296,18 @@ namespace PackTheBoxes
         private void Scan()
         {
             candidates.Clear();
-            var volume = Physics.OverlapBox(transform.TransformPoint(Spec.Center), Spec.innerSize * 0.5f,
-                transform.rotation, ~0, QueryTriggerInteraction.Ignore);
-            foreach (Collider hit in volume)
+            int count;
+            while (true)
             {
-                WarehouseItem item = hit.GetComponentInParent<WarehouseItem>();
+                count = Physics.OverlapBoxNonAlloc(transform.TransformPoint(Spec.Center), Spec.innerSize * .5f,
+                    scanHits, transform.rotation, ~0, QueryTriggerInteraction.Ignore);
+                if (count < scanHits.Length)
+                    break;
+                Array.Resize(ref scanHits, scanHits.Length * 2);
+            }
+            for (int i = 0; i < count; i++)
+            {
+                WarehouseItem item = scanHits[i].GetComponentInParent<WarehouseItem>();
                 if (item == null || item == shell || !item.IsAvailable || candidates.Contains(item))
                     continue;
                 item.ResolveImpact();
@@ -289,7 +324,7 @@ namespace PackTheBoxes
             {
                 var corner = new Vector3((mask & 1) == 0 ? -half.x : half.x,
                     (mask & 2) == 0 ? -half.y : half.y, (mask & 4) == 0 ? -half.z : half.z);
-                Vector3 p = transform.InverseTransformPoint(item.transform.TransformPoint(corner)) - Spec.Center;
+                Vector3 p = transform.InverseTransformPoint(item.Shape.transform.TransformPoint(item.Shape.center + corner)) - Spec.Center;
                 if (Mathf.Abs(p.x) > limit.x + Spec.sideTolerance ||
                     Mathf.Abs(p.z) > limit.z + Spec.sideTolerance ||
                     p.y < -limit.y - Spec.overlapTolerance || p.y > limit.y + Spec.topTolerance)

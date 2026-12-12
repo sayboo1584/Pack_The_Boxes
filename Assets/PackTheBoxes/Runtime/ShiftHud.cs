@@ -80,13 +80,18 @@ namespace PackTheBoxes
             receipt.color = (DispatchResult)state.ReceiptResult == DispatchResult.Paid ? successColor : normalReceipt;
 
             bool finished = shift.Phase == ShiftPhase.Passed || shift.Phase == ShiftPhase.Failed;
+            bool previousShift = shift.Phase == ShiftPhase.Ready && shift.Now < state.ReportUntil;
             bool milestone = !finished && shift.Now < state.QuotaUntil;
-            Toggle(outcomePanel, finished || milestone);
-            if (finished || milestone)
+            Toggle(outcomePanel, finished || previousShift || milestone);
+            if (finished || previousShift || milestone)
             {
                 outcome.color = shift.Phase != ShiftPhase.Failed ? successColor : normalOutcome;
-                string summary = WarehouseText.Format(outcomeFormat, DefaultOutcome,
-                    finished ? shift.Instruction : settings.quotaReached, state.Revenue, shift.Quota);
+                string result = previousShift ? settings.shiftReportPassed : finished ? shift.Instruction : settings.quotaReached;
+                string summary = WarehouseText.Format(outcomeFormat, DefaultOutcome, result,
+                    previousShift ? state.ReportRevenue : state.Revenue, previousShift ? state.ReportTarget : shift.Quota);
+                if (finished || previousShift)
+                    summary += "\n" + WarehouseText.Format(settings.shiftReportBreakdown,
+                        "정상 {0}건   오배송 {1}건   손상 -${2}", state.Delivered, state.Misrouted, state.DamageDeduction);
                 Write(outcome, summary);
             }
         }
