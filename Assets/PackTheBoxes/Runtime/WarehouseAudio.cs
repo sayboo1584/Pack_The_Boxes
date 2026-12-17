@@ -19,6 +19,43 @@ namespace PackTheBoxes
             internal float Strength;
         }
 
+        private const string MusicPreference = "PackTheBoxes.Audio.Music";
+        private const string AmbiencePreference = "PackTheBoxes.Audio.Ambience";
+        private const string EffectsPreference = "PackTheBoxes.Audio.Effects";
+        internal float EffectsLevel { get; private set; } = 1f;
+        internal float MusicLevel { get; private set; } = 1f;
+        internal float AmbienceLevel { get; private set; } = 1f;
+
+        internal void SetMusicLevel(float value)
+        {
+            MusicLevel = Mathf.Clamp01(value);
+            PlayerPrefs.SetFloat(MusicPreference, MusicLevel);
+        }
+
+        internal void SetAmbienceLevel(float value)
+        {
+            AmbienceLevel = Mathf.Clamp01(value);
+            PlayerPrefs.SetFloat(AmbiencePreference, AmbienceLevel);
+        }
+
+        internal void SetEffectsLevel(float value)
+        {
+            EffectsLevel = Mathf.Clamp01(value);
+            PlayerPrefs.SetFloat(EffectsPreference, EffectsLevel);
+            ApplyEffectsLevel();
+        }
+
+        private void ApplyEffectsLevel()
+        {
+            if (ui != null) ui.volume = EffectsLevel;
+            if (local != null) local.volume = EffectsLevel;
+            for (int i = 0; i < voices.Length; i++)
+                if (voices[i].Source != null)
+                    voices[i].Source.volume = EffectsLevel;
+        }
+
+        internal void SaveLevels() => PlayerPrefs.Save();
+
         private WarehouseAudioSettings settings;
         private Transform listener;
         private AudioSource ui;
@@ -44,6 +81,9 @@ namespace PackTheBoxes
 
         internal void Initialize(WarehouseAudioSettings settings, Transform listener)
         {
+            MusicLevel = Mathf.Clamp01(PlayerPrefs.GetFloat(MusicPreference, 1f));
+            EffectsLevel = Mathf.Clamp01(PlayerPrefs.GetFloat(EffectsPreference, 1f));
+            AmbienceLevel = Mathf.Clamp01(PlayerPrefs.GetFloat(AmbiencePreference, 1f));
             this.settings = settings;
             this.listener = listener;
             if (settings == null)
@@ -68,6 +108,7 @@ namespace PackTheBoxes
             }
             for (int i = 0; i < voices.Length; i++)
                 voices[i].Source = NewSource("Spatial voice", settings.sfx, true);
+            ApplyEffectsLevel();
             Tick(null, false);
         }
 
@@ -113,7 +154,7 @@ namespace PackTheBoxes
             for (int i = 0; i < tracks.Length; i++)
             {
                 AudioSource source = tracks[i];
-                float volume = i == currentTrack ? settings.musicVolume * activity * damp * duck : 0f;
+                float volume = i == currentTrack ? settings.musicVolume * MusicLevel * activity * damp * duck : 0f;
                 source.volume = Mathf.MoveTowards(source.volume, volume, delta);
                 if (i != currentTrack && source.volume == 0f && source.isPlaying)
                     source.Stop();
@@ -121,7 +162,7 @@ namespace PackTheBoxes
 
             if (shift != null && environment.clip != null && !environment.isPlaying)
                 environment.Play();
-            environment.volume = Mathf.MoveTowards(environment.volume, shift == null ? 0f : settings.ambienceVolume * damp, delta);
+            environment.volume = Mathf.MoveTowards(environment.volume, shift == null ? 0f : settings.ambienceVolume * AmbienceLevel * damp, delta);
             if (environment.isPlaying && shift == null && environment.volume == 0f)
                 environment.Stop();
 

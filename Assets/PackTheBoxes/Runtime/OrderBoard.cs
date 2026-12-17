@@ -49,7 +49,41 @@ namespace PackTheBoxes
         private ShiftDefinition plan;
         private int lastCooldown = -1;
 
-        private void Awake() => ShowIdle();
+        private void Awake()
+        {
+            EnlargeBoardText(heading);
+            if (footer != null)
+            {
+                footer.enableAutoSizing = false;
+                footer.fontSize *= .9f;
+            }
+            foreach (Card card in cards)
+            {
+                EnlargeBoardText(card.route);
+                foreach (ItemRow row in card.lines)
+                {
+                    EnlargeBoardText(row.label);
+                    if (row.icon != null)
+                    {
+                        RectTransform icon = row.icon.rectTransform;
+                        icon.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 42f);
+                        icon.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 42f);
+                    }
+                }
+            }
+
+            ShowIdle();
+        }
+
+        private static void EnlargeBoardText(TMP_Text text)
+        {
+            if (text == null)
+                return;
+
+            float size = text.fontSize;
+            text.enableAutoSizing = false;
+            text.fontSize = size * 1.12f;
+        }
 
         internal void ShowIdle()
         {
@@ -160,6 +194,11 @@ namespace PackTheBoxes
                 row.root.anchorMin = new Vector2(0f, 1f - (i + 1) * lineSpace);
                 row.root.anchorMax = new Vector2(1f, 1f - i * lineSpace);
                 ItemDefinition item = lines[i].Item;
+                float rowHeight = ((RectTransform)row.root.parent).rect.height * lineSpace;
+                float iconSize = Mathf.Clamp(rowHeight - 2f, 1f, 42f);
+                row.icon.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, iconSize);
+                row.icon.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, iconSize);
+                row.label.fontSize = Mathf.Min(35f, rowHeight * .85f);
                 row.label.text = $"{item.displayName} ×{lines[i].Count}";
                 row.icon.sprite = item.orderIcon;
                 row.icon.enabled = item.orderIcon != null;

@@ -43,6 +43,7 @@ namespace PackTheBoxes
         private WorkerMotion localMotion;
         private double nextMotionUpdate;
         private float visualYaw;
+        private float knockdownBlend;
         private bool visible = true;
         private WorkerActions actions;
         private WorkerThrowArm throwArm;
@@ -52,7 +53,13 @@ namespace PackTheBoxes
         private GameObject remoteHeldModel;
         private int remoteItemId;
         private bool remoteSealed;
-        private byte previousAir;
+        private const float MinimumLandingAirTime = .16f;
+        private const float MinimumLandingDrop = .45f;
+        private const float MinimumStepInterval = .18f;
+        private bool trackingAir;
+        private float airTime;
+        private float airPeakY;
+        private float nextStepAudioTime;
         private Vector3 lastFootPosition;
         private bool sampledFootPosition;
         private float strideProgress;
@@ -152,7 +159,9 @@ namespace PackTheBoxes
                 float locomotionYaw = motion.Facing * (360f / 256f);
                 float desiredYaw = Mathf.LerpAngle(locomotionYaw, 0f, throwWeight);
                 visualYaw = Mathf.MoveTowardsAngle(visualYaw, desiredYaw, 720f * Time.deltaTime);
-                facingRoot.localRotation = Quaternion.Euler(0f, visualYaw, 0f);
+                knockdownBlend = Mathf.MoveTowards(knockdownBlend, actions.IsKnockedDown ? 1f : 0f,
+                    Time.deltaTime * 7f);
+                facingRoot.localRotation = Quaternion.Euler(85f * knockdownBlend, visualYaw, 0f);
             }
         }
 
@@ -164,15 +173,37 @@ namespace PackTheBoxes
             lastFootPosition = position;
             displacement.y = 0f;
 
-            bool landed = motion.Air == Grounded && previousAir == Falling;
-            previousAir = motion.Air;
-            if (landed)
-                WarehouseAudio.Active?.Spatial(WarehouseSound.Land, position, .8f, ref lastFootstep);
-
-            if (landed || motion.Air != Grounded)
+            if (motion.Air != Grounded)
             {
-                strideProgress = 0f;
+                if (!trackingAir)
+                {
+                    trackingAir = true;
+                    airTime = 0f;
+                    airPeakY = position.y;
+                }
+
+                airTime += Time.deltaTime;
+                airPeakY = Mathf.Max(airPeakY, position.y);
                 return;
+            }
+
+            if (trackingAir)
+            {
+                bool hardLanding = airTime >= MinimumLandingAirTime && airPeakY - position.y >= MinimumLandingDrop;
+                trackingAir = false;
+                airTime = 0f;
+
+                // Small drops between stair treads retain the walking cadence.
+                if (hardLanding)
+                {
+                    strideProgress = 0f;
+                    if (Time.time >= nextStepAudioTime)
+                    {
+                        WarehouseAudio.Active?.Spatial(WarehouseSound.Land, position, .8f, ref lastFootstep);
+                        nextStepAudioTime = Time.time + MinimumStepInterval;
+                    }
+                    return;
+                }
             }
 
             float distance = displacement.magnitude;
@@ -194,8 +225,12 @@ namespace PackTheBoxes
                 return;
 
             strideProgress -= Mathf.Floor(strideProgress);
+            if (Time.time < nextStepAudioTime)
+                return;
+
             WarehouseSound sound = sprintBlend >= .5f ? WarehouseSound.Run : WarehouseSound.Step;
             WarehouseAudio.Active?.Spatial(sound, position, Mathf.Lerp(.64f, .76f, sprintBlend), ref lastFootstep);
+            nextStepAudioTime = Time.time + MinimumStepInterval;
         }
 
         private void LateUpdate()

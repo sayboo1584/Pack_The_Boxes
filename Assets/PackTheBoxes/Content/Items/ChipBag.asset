@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee52271512a0504429547fc9fea712a4, type: 3}
+  m_Name: ChipBag
+  m_EditorClassIdentifier: Assembly-CSharp::PackTheBoxes.ItemDefinition
+  id: 13
+  displayName: "\uCE69 \uACFC\uC790 \uBD09\uC9C0"
+  model: {fileID: -6689036041284674117, guid: e0eb173ead6024b4e82f0d420841e2bc, type: 3}
+  orderIcon: {fileID: 21300000, guid: 36141b8b8f1ba764ebccbff39c6b46d2, type: 3}
+  carton: {fileID: 0}
+  colliderInset: 0.003
+  modelOffset: {x: 0.0000019799754, y: -0.19716176, z: 0.0006944569}
+  modelRotation: {x: 270, y: 0, z: 0}
+  modelScale: {x: 0.1307814, y: 0.1307814, z: 0.1307814}
+  dimensions: {x: 0.26062185, y: 0.392, z: 0.13230534}
+  heldMaxDiameter: 0.54
+  weight: 0.18
+  impactSensitivity: 0.15
+  baseValue: 18

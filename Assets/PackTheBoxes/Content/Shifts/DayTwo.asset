@@ -22,25 +22,31 @@ MonoBehaviour:
   largeOrderWeight: 3
   intake:
   - item: {fileID: 11400000, guid: 1794f00a97e9ee740b4607f1dfb31d8c, type: 2}
-    count: 109
+    count: 106
   - item: {fileID: 11400000, guid: a2c17d3f40cac4249804b7f7b92b3a23, type: 2}
-    count: 75
+    count: 73
   - item: {fileID: 11400000, guid: 9d3a7d0ba0c2b994d97b0c12eed10e21, type: 2}
-    count: 92
+    count: 89
   - item: {fileID: 11400000, guid: 213c7feb6ad30904f91192e29fa35387, type: 2}
-    count: 55
+    count: 54
   - item: {fileID: 11400000, guid: b138d2dd7b0064b49aee484b381aefd7, type: 2}
-    count: 53
+    count: 52
   - item: {fileID: 11400000, guid: db6e379d4c6131c4bb8bbf138241e102, type: 2}
-    count: 25
+    count: 24
   - item: {fileID: 11400000, guid: 136372f0b3acfec41b7db27031b03f88, type: 2}
-    count: 22
+    count: 21
   - item: {fileID: 11400000, guid: 0e874059bb1aaf7409c7b696deeecfcb, type: 2}
-    count: 25
+    count: 24
   - item: {fileID: 11400000, guid: d17e60fcd65a54f49a566ff7c29ec265, type: 2}
-    count: 25
+    count: 24
   - item: {fileID: 11400000, guid: fb8a63bbf2da8b94a9f0e25ba9c5ae38, type: 2}
     count: 19
+  - item: {fileID: 11400000, guid: 31bcc980a5890e94c83636dd97609174, type: 2}
+    count: 8
+    earlyDelivery: 1
+  - item: {fileID: 11400000, guid: 940f27754718b3d43ad85eabf2bc503d, type: 2}
+    count: 6
+    earlyDelivery: 1
   recipes:
   - items:
     - {fileID: 11400000, guid: 1794f00a97e9ee740b4607f1dfb31d8c, type: 2}
@@ -139,6 +145,10 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 213c7feb6ad30904f91192e29fa35387, type: 2}
     - {fileID: 11400000, guid: db6e379d4c6131c4bb8bbf138241e102, type: 2}
     - {fileID: 11400000, guid: 136372f0b3acfec41b7db27031b03f88, type: 2}
+  - items:
+    - {fileID: 11400000, guid: 31bcc980a5890e94c83636dd97609174, type: 2}
+  - items:
+    - {fileID: 11400000, guid: 940f27754718b3d43ad85eabf2bc503d, type: 2}
   destinations:
   - NORTH
   - SOUTH

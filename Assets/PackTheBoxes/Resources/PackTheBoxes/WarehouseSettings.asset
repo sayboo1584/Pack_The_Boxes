@@ -85,12 +85,20 @@ MonoBehaviour:
   - {fileID: 2546051516428579829, guid: c75aebaedb3cf414c903412d9baa8f8a, type: 3}
   - {fileID: 4531938534802881109, guid: faf6320611bb6ec42870f4152113dc53, type: 3}
   - {fileID: 1008091435879220583, guid: 7f766a5a20748ab4fb0e654c3a87844f, type: 3}
+  - {fileID: 4531938534802881109, guid: 39b80602bd34fd84fae106ba9e2e2998, type: 3}
+  - {fileID: 4531938534802881109, guid: 50a2f4176f9b79444af00e96d9b2996e, type: 3}
+  - {fileID: 2346561524135393454, guid: 202ea732e21fa904f8c90db3bf6e0aaa, type: 3}
   carryReferenceKg: 20
+  sixSlotCarryKg: 30
+  eightSlotCarryKg: 40
   pickupReach: 3.2
   throwMotion: {fileID: 11400000, guid: b9dcfe32c32328d488299cbc9deb258b, type: 2}
   throwChargeSeconds: 0.85
   shortThrowSpeed: 1.3
   fullThrowSpeed: 15
+  enableThrownItemKnockdown: 1
+  knockdownSeconds: 1.5
+  knockdownMinSpeed: 4
   punchCooldown: 0.42
   punchReach: 1.75
   punchRadius: 0.12
@@ -113,6 +121,13 @@ MonoBehaviour:
     Esc \uBA54\uB274"
   quotaTitle: "\uC77C\uC77C \uD560\uB2F9\uB7C9"
   quotaReached: "\uD560\uB2F9\uB7C9 \uB2EC\uC131!"
+  itemUnavailable: "\uC774 \uBB3C\uAC74\uC740 \uC774\uBBF8 \uC774\uB3D9\uD588\uC5B4\uC694."
+  packingChanged: "\uB2E4\uB978 \uC791\uC5C5\uC790\uAC00 \uC774 \uBC15\uC2A4\uB97C
+    \uCC98\uB9AC \uC911\uC774\uC5D0\uC694."
+  receiptDamageFormat: "\uC190\uC0C1 -${0}"
+  shiftReportPassed: "\uAD50\uB300 \uC131\uACF5"
+  shiftReportBreakdown: "\uC815\uC0C1 {0}\uAC74   \uC624\uBC30\uC1A1 {1}\uAC74  
+    \uC190\uC0C1 -${2}"
   walletLabel: "\uD300 \uBCF4\uC720\uAE08"
   orderWaiting: "\uC8FC\uBB38 \uB300\uAE30"
   newOrderTag: NEW!

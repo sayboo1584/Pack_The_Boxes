@@ -434,11 +434,25 @@ namespace PackTheBoxes
             Transform drop = fixtures.ReceivingDrop;
             for (int dropped = 0; dropped < batchSize; dropped++)
             {
-                WarehouseItem prefab = intake[intakeIndex];
-                Vector3 size = prefab.Definition.CollisionSize;
-                Quaternion rotation = Random.rotation;
-                if (!TryDropPoint(drop, size, rotation, dropped, out Vector3 point))
+                // A large item can be temporarily blocked while a smaller one still fits.
+                // Keep blocked items in the queue and try a few alternatives.
+                int selected = -1;
+                Vector3 point = default;
+                Quaternion rotation = Quaternion.identity;
+                int end = Mathf.Min(intake.Count, intakeIndex + 6);
+                for (int candidate = intakeIndex; candidate < end; candidate++)
+                {
+                    rotation = Random.rotation;
+                    if (!TryDropPoint(drop, intake[candidate].Definition.CollisionSize, rotation, dropped, out point))
+                        continue;
+                    selected = candidate;
                     break;
+                }
+                if (selected < 0)
+                    break;
+
+                (intake[intakeIndex], intake[selected]) = (intake[selected], intake[intakeIndex]);
+                WarehouseItem prefab = intake[intakeIndex];
 
                 var item = cargoPool.Drop(prefab, point, rotation, IsSpawned, settings.intakeMaximumFallSpeed);
                 item.StockLost += OnStockLost;
@@ -452,6 +466,17 @@ namespace PackTheBoxes
         private void PrioritizeOpeningIntake()
         {
             int next = 0;
+            // Show one of each newly introduced item in the first intake batch.
+            foreach (IntakeLine line in Plan.intake)
+            {
+                if (!line.earlyDelivery || line.item == null || next >= intake.Count)
+                    continue;
+                int found = intake.FindIndex(next, candidate => candidate.Definition.id == line.item.id);
+                if (found < 0)
+                    continue;
+                (intake[next], intake[found]) = (intake[found], intake[next]);
+                next++;
+            }
             int rows = Mathf.Min(Plan.openingSimpleOrders, orders.Rows.Length);
             for (int row = 0; row < rows && next < intake.Count; row++)
             {
@@ -469,6 +494,43 @@ namespace PackTheBoxes
                     next++;
                 }
             }
+
+            // Introduce each newly available item early, while spacing out its remaining copies.
+            var early = new Dictionary<int, List<WarehouseItem>>();
+            var groups = new List<List<WarehouseItem>>();
+            foreach (IntakeLine line in Plan.intake)
+            {
+                if (!line.earlyDelivery || line.item == null || early.ContainsKey(line.item.id))
+                    continue;
+                var group = new List<WarehouseItem>();
+                early.Add(line.item.id, group);
+                groups.Add(group);
+            }
+            if (groups.Count == 0 || next >= intake.Count)
+                return;
+
+            var ordinary = new List<WarehouseItem>();
+            for (int i = next; i < intake.Count; i++)
+            {
+                WarehouseItem item = intake[i];
+                if (early.TryGetValue(item.Definition.id, out var group))
+                    group.Add(item);
+                else
+                    ordinary.Add(item);
+            }
+
+            intake.RemoveRange(next, intake.Count - next);
+            int ordinaryIndex = 0;
+            for (int round = 0; groups.Exists(group => group.Count > round); round++)
+            {
+                foreach (var group in groups)
+                    if (round < group.Count)
+                        intake.Add(group[round]);
+                for (int i = 0; i < 8 && ordinaryIndex < ordinary.Count; i++)
+                    intake.Add(ordinary[ordinaryIndex++]);
+            }
+            for (; ordinaryIndex < ordinary.Count; ordinaryIndex++)
+                intake.Add(ordinary[ordinaryIndex]);
         }
 
         private bool TryDropPoint(Transform drop, Vector3 size, Quaternion rotation, int dropped, out Vector3 point)

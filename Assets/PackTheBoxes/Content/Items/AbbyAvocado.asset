@@ -18,10 +18,11 @@ MonoBehaviour:
   orderIcon: {fileID: 21300000, guid: 1dd5977b4bab4ca4bf9a1cc996d3a1d1, type: 3}
   carton: {fileID: 0}
   colliderInset: 0.006
-  modelOffset: {x: -0.006751533, y: -0.014168428, z: -0.009987851}
+  modelOffset: {x: 0.009272691, y: -0.0055304337, z: -0.02652863}
   modelRotation: {x: 270, y: 0, z: 180}
   modelScale: {x: 0.5, y: 0.5, z: 0.5}
-  dimensions: {x: 0.26073486, y: 0.14691862, z: 0.34}
+  dimensions: {x: 0.38662165, y: 0.47507936, z: 0.2148484}
+  heldMaxDiameter: 0
   weight: 0.9
   impactSensitivity: 0.44
   baseValue: 34

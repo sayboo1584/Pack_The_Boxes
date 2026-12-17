@@ -37,10 +37,11 @@ namespace PackTheBoxes
         private Button continueHost;
         private Text roomHint;
         private WarehouseSettings copy;
+        private AudioSettingsPanel audioPanel;
         private string roomCode;
         private int lastCount = -1;
 
-        public static WarehouseMenu Create(Transform owner, WarehouseSettings copy, Action<bool> startSolo,
+        public static WarehouseMenu Create(Transform owner, WarehouseSettings copy, WarehouseAudio audio, Action<bool> startSolo,
             Action<bool> host, Action<string> join, Action leave, Action startWork, Action resumeWork, Action leaveWork, Action restart)
         {
             if (UnityEngine.Object.FindFirstObjectByType<EventSystem>() == null)
@@ -83,10 +84,10 @@ namespace PackTheBoxes
             Label(menu.roomPage.transform, font, copy.lobbyTitle, 34, 40, 33, Paper);
             menu.count = Label(menu.roomPage.transform, font, string.Empty, 23, 40, 116, Paper);
             menu.hostCode = Label(menu.roomPage.transform, font, string.Empty, 23, 40, 170, Paper);
-            menu.copyCode = MakeButton(menu.roomPage.transform, font, copy.copyCodeLabel, 234, menu.CopyCode);
-            menu.startWork = MakeButton(menu.roomPage.transform, font, copy.startWorkLabel, 302, startWork);
-            MakeButton(menu.roomPage.transform, font, copy.leaveRoomLabel, 368, leave);
-            menu.roomHint = Label(menu.roomPage.transform, font, string.Empty, 17, 40, 412, Paper);
+            menu.copyCode = MakeButton(menu.roomPage.transform, font, copy.copyCodeLabel, 218, menu.CopyCode);
+            menu.startWork = MakeButton(menu.roomPage.transform, font, copy.startWorkLabel, 280, startWork);
+            MakeButton(menu.roomPage.transform, font, copy.leaveRoomLabel, 342, leave);
+            menu.roomHint = Label(menu.roomPage.transform, font, string.Empty, 19, 40, 402, Paper);
             menu.workPage = Page(card.transform, "Work Menu");
             Label(menu.workPage.transform, font, copy.workMenuTitle, 38, 40, 33, Paper);
             MakeButton(menu.workPage.transform, font, copy.resumeWorkLabel, 102, resumeWork);
@@ -101,14 +102,22 @@ namespace PackTheBoxes
             menu.restartNotice = Label(menu.restartPage.transform, font, string.Empty, 22, 40, 110, Paper);
             MakeButton(menu.restartPage.transform, font, copy.restartWorkLabel, 204, restart);
             MakeButton(menu.restartPage.transform, font, copy.backLabel, 266, () => menu.CancelRestartConfirmation());
-            menu.status = Label(card.transform, font, string.Empty, 19, 40, 438, Paper);
+            menu.status = Label(card.transform, font, string.Empty, 19, 40, 460, Paper);
+            menu.audioPanel = new AudioSettingsPanel(menu.canvas.transform, audio);
             menu.ShowMain();
             menu.UpdateSaves(null, null);
 
             return menu;
         }
 
-        public void SetVisible(bool visible) => canvas.SetActive(visible);
+        public void SetVisible(bool visible)
+        {
+            if (!visible)
+                audioPanel.Close();
+            canvas.SetActive(visible);
+        }
+
+        public bool CloseAudioSettingsIfOpen() => audioPanel.CloseIfOpen();
 
         public void SetStatus(string message)
         {
@@ -157,17 +166,17 @@ namespace PackTheBoxes
                 ? string.Format(format, checkpoint.day) : disabledLabel;
         }
 
-        public void ShowRoom(string code)
+        public void ShowRoom(string code, bool isHost)
         {
             ShowPage(roomPage);
             roomCode = code;
             bool showCode = !string.IsNullOrEmpty(code);
             hostCode.gameObject.SetActive(showCode);
             copyCode.gameObject.SetActive(showCode);
-            startWork.gameObject.SetActive(showCode);
+            startWork.gameObject.SetActive(isHost);
             hostCode.text = $"{copy.joinCodeLabel}  {code}";
             lastCount = -1;
-            roomHint.text = string.Empty;
+            roomHint.text = isHost ? "플레이어가 참가하면 작업 시작을 눌러주세요." : "호스트가 작업을 시작할 때까지 기다려 주세요.";
         }
 
         public void MarkWorkStarted()
@@ -205,6 +214,7 @@ namespace PackTheBoxes
         {
             if (activePage != null)
                 activePage.gameObject.SetActive(false);
+            audioPanel?.SetEntryVisible(page == mainPage || page == workPage);
             bool main = page == mainPage;
             backdrop.enabled = !main;
             secondaryPanel.SetActive(!main);

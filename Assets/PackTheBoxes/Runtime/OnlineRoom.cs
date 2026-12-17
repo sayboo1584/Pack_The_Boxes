@@ -37,7 +37,7 @@ namespace PackTheBoxes
 
         public bool IsOpen => session != null;
         public bool IsConnected => manager != null && manager.IsConnectedClient;
-        public string Code => createdRoom && session != null ? session.Code : string.Empty;
+        public string Code => session != null ? session.Code : string.Empty;
         public int PlayerCount => session?.PlayerCount ?? 0;
         public string PlayerId(ulong clientId) => playerIds.TryGetValue(clientId, out var id) ? id : null;
 

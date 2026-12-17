@@ -16,6 +16,8 @@ namespace PackTheBoxes
         public Vector3 modelRotation;
         public Vector3 modelScale = Vector3.one;
         public Vector3 dimensions = new(0.54f, 0.18f, 0.36f);
+        [Min(0f), Tooltip("Optional maximum displayed diameter while held. Zero uses the shared limit.")]
+        public float heldMaxDiameter;
         [Min(0.05f)] public float weight = 1.8f;
         [Min(0f)] public float impactSensitivity = 0.28f;
         [Min(0)] public int baseValue = 24;
@@ -25,6 +27,8 @@ namespace PackTheBoxes
         internal GameObject CreateHeldModel(Transform grip, bool sealedBox, float maxWorldDiameter)
         {
             GameObject instance = CreateModel(grip, sealedBox);
+            if (maxWorldDiameter > 0f && heldMaxDiameter > 0f)
+                maxWorldDiameter = heldMaxDiameter;
             if (instance == null || maxWorldDiameter <= 0f)
                 return instance;
 

@@ -1,0 +1,13 @@
+# Mint model sources
+
+Glass Mason Jar
+https://mint.gg/free-3d-models/glass-mason-jar
+License shown by Mint: CC0
+Project changes: separated lid and body material assignments and added a translucent URP glass material.
+
+Metal Toolbox
+https://mint.gg/free-3d-models/metal-toolbox
+License shown by Mint: CC0
+Project changes: scaled and centered through the item definition.
+
+CC0: https://creativecommons.org/publicdomain/zero/1.0/

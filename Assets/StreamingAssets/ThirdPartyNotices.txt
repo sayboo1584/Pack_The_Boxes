@@ -1,0 +1,5 @@
+Chips Bag by dev.mansaf
+Source: https://sketchfab.com/3d-models/chips-bag-8ddf352bd1de4ec49395097ca5f8960a
+License: Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+Changes: scaled, centered and oriented for the game; rendered a transparent order icon from the model.

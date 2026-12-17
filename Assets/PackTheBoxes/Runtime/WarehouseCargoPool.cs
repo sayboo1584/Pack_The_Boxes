@@ -143,7 +143,8 @@ namespace PackTheBoxes
             protectedItems.RemoveAt(protectedItems.Count - 1);
             item.ProtectionIndex = -1;
             item.EndIntakeFall();
-            item.Body.collisionDetectionMode = CollisionDetectionMode.Discrete;
+            if (!item.Body.isKinematic)
+                item.Body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
         }
 
         private void Untrack(WarehouseItem item)

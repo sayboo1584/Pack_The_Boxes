@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee52271512a0504429547fc9fea712a4, type: 3}
+  m_Name: GlassMasonJar
+  m_EditorClassIdentifier: Assembly-CSharp::PackTheBoxes.ItemDefinition
+  id: 11
+  displayName: "\uC720\uB9AC\uBCD1"
+  model: {fileID: 2257027583383469933, guid: a8c12252fc956034690c04b303b36bc5, type: 3}
+  orderIcon: {fileID: 21300000, guid: da1f4183191650d48b51504ada4a3c18, type: 3}
+  carton: {fileID: 0}
+  colliderInset: 0.003
+  modelOffset: {x: -0.000068003894, y: -0.0016939057, z: -0.00002656603}
+  modelRotation: {x: 0, y: 0, z: 0}
+  modelScale: {x: 0.196, y: 0.196, z: 0.196}
+  dimensions: {x: 0.2090746, y: 0.3723458, z: 0.20834593}
+  heldMaxDiameter: 0.52
+  weight: 1.4
+  impactSensitivity: 1.8
+  baseValue: 34

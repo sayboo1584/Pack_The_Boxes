@@ -22,25 +22,34 @@ MonoBehaviour:
   largeOrderWeight: 7
   intake:
   - item: {fileID: 11400000, guid: 1794f00a97e9ee740b4607f1dfb31d8c, type: 2}
-    count: 115
+    count: 104
   - item: {fileID: 11400000, guid: a2c17d3f40cac4249804b7f7b92b3a23, type: 2}
-    count: 110
+    count: 101
   - item: {fileID: 11400000, guid: 9d3a7d0ba0c2b994d97b0c12eed10e21, type: 2}
-    count: 84
+    count: 76
   - item: {fileID: 11400000, guid: 213c7feb6ad30904f91192e29fa35387, type: 2}
-    count: 41
+    count: 38
   - item: {fileID: 11400000, guid: b138d2dd7b0064b49aee484b381aefd7, type: 2}
-    count: 43
+    count: 40
   - item: {fileID: 11400000, guid: db6e379d4c6131c4bb8bbf138241e102, type: 2}
-    count: 24
+    count: 22
   - item: {fileID: 11400000, guid: 136372f0b3acfec41b7db27031b03f88, type: 2}
-    count: 20
-  - item: {fileID: 11400000, guid: 0e874059bb1aaf7409c7b696deeecfcb, type: 2}
-    count: 26
-  - item: {fileID: 11400000, guid: d17e60fcd65a54f49a566ff7c29ec265, type: 2}
-    count: 19
-  - item: {fileID: 11400000, guid: fb8a63bbf2da8b94a9f0e25ba9c5ae38, type: 2}
     count: 18
+  - item: {fileID: 11400000, guid: 0e874059bb1aaf7409c7b696deeecfcb, type: 2}
+    count: 23
+  - item: {fileID: 11400000, guid: d17e60fcd65a54f49a566ff7c29ec265, type: 2}
+    count: 17
+  - item: {fileID: 11400000, guid: fb8a63bbf2da8b94a9f0e25ba9c5ae38, type: 2}
+    count: 17
+  - item: {fileID: 11400000, guid: 31bcc980a5890e94c83636dd97609174, type: 2}
+    count: 16
+    earlyDelivery: 1
+  - item: {fileID: 11400000, guid: 940f27754718b3d43ad85eabf2bc503d, type: 2}
+    count: 12
+    earlyDelivery: 1
+  - item: {fileID: 11400000, guid: e31f31ab254c65947b2f5884bd14144f, type: 2}
+    count: 16
+    earlyDelivery: 1
   recipes:
   - items:
     - {fileID: 11400000, guid: 1794f00a97e9ee740b4607f1dfb31d8c, type: 2}
@@ -144,6 +153,18 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 0e874059bb1aaf7409c7b696deeecfcb, type: 2}
     - {fileID: 11400000, guid: db6e379d4c6131c4bb8bbf138241e102, type: 2}
     - {fileID: 11400000, guid: d17e60fcd65a54f49a566ff7c29ec265, type: 2}
+  - items:
+    - {fileID: 11400000, guid: 31bcc980a5890e94c83636dd97609174, type: 2}
+  - items:
+    - {fileID: 11400000, guid: 940f27754718b3d43ad85eabf2bc503d, type: 2}
+  - items:
+    - {fileID: 11400000, guid: e31f31ab254c65947b2f5884bd14144f, type: 2}
+  - items:
+    - {fileID: 11400000, guid: e31f31ab254c65947b2f5884bd14144f, type: 2}
+    - {fileID: 11400000, guid: 136372f0b3acfec41b7db27031b03f88, type: 2}
+  - items:
+    - {fileID: 11400000, guid: e31f31ab254c65947b2f5884bd14144f, type: 2}
+    - {fileID: 11400000, guid: db6e379d4c6131c4bb8bbf138241e102, type: 2}
   destinations:
   - NORTH
   - SOUTH

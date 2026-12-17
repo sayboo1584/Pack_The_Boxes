@@ -8,6 +8,8 @@ namespace PackTheBoxes
     {
         public ItemDefinition item;
         [Min(0)] public int count;
+        [Tooltip("Introduce this item early in the intake after the opening orders.")]
+        public bool earlyDelivery;
     }
 
     [Serializable]

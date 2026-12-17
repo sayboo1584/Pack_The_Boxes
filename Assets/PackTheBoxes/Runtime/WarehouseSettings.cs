@@ -72,6 +72,10 @@ namespace PackTheBoxes
         [Min(0.05f)] public float throwChargeSeconds = 0.85f;
         [Min(0.1f)] public float shortThrowSpeed = 1.3f;
         [Min(1f)] public float fullThrowSpeed = 15f;
+        [Header("Thrown item knockdown")]
+        public bool enableThrownItemKnockdown = true;
+        [Min(0.1f)] public float knockdownSeconds = 1.5f;
+        [Min(0f)] public float knockdownMinSpeed = 4f;
         [Header("Punch")]
         [Min(.2f)] public float punchCooldown = .42f;
         [Min(.2f)] public float punchReach = 1.75f;

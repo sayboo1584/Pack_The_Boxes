@@ -34,6 +34,8 @@ namespace PackTheBoxes
         private bool impactPending;
         private Vector3 impactNormal;
         private Vector3 impactPoint;
+        private WorkerActions thrower;
+        private float thrownUntil;
 
         public ItemDefinition Definition => definition;
         internal GameObject VisualRoot => model;
@@ -84,6 +86,8 @@ namespace PackTheBoxes
 
         internal void Park()
         {
+            thrower = null;
+            thrownUntil = 0f;
             InReserve = true;
             standalone = false;
             storedLocally = false;
@@ -161,6 +165,8 @@ namespace PackTheBoxes
 
         internal void Release(Vector3 position, Quaternion rotation, Vector3 velocity, Vector3 spin)
         {
+            thrower = null;
+            thrownUntil = 0f;
             body.position = position;
             body.rotation = rotation;
             if (IsSpawned)
@@ -179,6 +185,12 @@ namespace PackTheBoxes
             body.WakeUp();
             if (pool != null && velocity.sqrMagnitude >= 12.25f)
                 pool.Protect(this, CollisionDetectionMode.ContinuousDynamic, .45f);
+        }
+
+        internal void MarkThrown(WorkerActions worker)
+        {
+            thrower = worker;
+            thrownUntil = Time.time + 1.5f;
         }
 
         internal void ApplyContactImpulse(Vector3 impulse, Vector3 point)
@@ -214,6 +226,17 @@ namespace PackTheBoxes
                 return;
 
             Vector3 velocity = collision.relativeVelocity;
+            if (thrower != null)
+            {
+                WorkerActions target = collision.collider.GetComponentInParent<WorkerActions>();
+                if (target == thrower)
+                    return;
+
+                if (Time.time <= thrownUntil && target != null)
+                    target.TryKnockDown(velocity.magnitude);
+                thrower = null;
+                thrownUntil = 0f;
+            }
             if (velocity.sqrMagnitude <= 3.8f * 3.8f)
                 return;
             var surface = collision.collider.GetComponentInParent<WarehouseSurface>();
@@ -311,7 +334,7 @@ namespace PackTheBoxes
                 body.collisionDetectionMode = CollisionDetectionMode.Discrete;
             body.isKinematic = !simulate;
             if (simulate)
-                body.collisionDetectionMode = pool == null ? CollisionDetectionMode.ContinuousDynamic : CollisionDetectionMode.Discrete;
+                body.collisionDetectionMode = pool == null ? CollisionDetectionMode.ContinuousDynamic : CollisionDetectionMode.ContinuousSpeculative;
         }
     }
 }

@@ -30,6 +30,7 @@ namespace PackTheBoxes
         private float bob;
         private float sway;
         private float dip;
+        private float knockdownBlend;
         private Vector3 carryOffset;
         private Vector3 carryAngles;
         private float wheelRemainder;
@@ -84,6 +85,14 @@ namespace PackTheBoxes
             }
 
             float dt = Time.deltaTime;
+            if (actions.IsKnockedDown)
+            {
+                actions.CancelCharge();
+                actions.SetSprintIntent(false);
+                planarVelocity = Vector3.zero;
+                StepMovement(Vector2.zero, false, false, dt);
+                return;
+            }
             transform.Rotate(0f, Input.GetAxisRaw("Mouse X") * settings.lookSensitivity, 0f);
             pitch = Mathf.Clamp(pitch - Input.GetAxisRaw("Mouse Y") * settings.lookSensitivity, -74f, 74f);
 
@@ -248,6 +257,12 @@ namespace PackTheBoxes
         private void PositionCamera(float dt)
         {
             cameraRig.Position(pitch, bob, sway, dip, dt);
+            knockdownBlend = Mathf.MoveTowards(knockdownBlend, actions.IsKnockedDown ? 1f : 0f, dt * 7f);
+            if (!cameraRig.ThirdPerson)
+            {
+                view.position -= Vector3.up * (settings.eyeHeight * .72f * knockdownBlend);
+                view.rotation *= Quaternion.Euler(0f, 0f, 70f * knockdownBlend);
+            }
             avatar?.SetLocalVisibility(cameraRig.CanShowBody);
         }
 

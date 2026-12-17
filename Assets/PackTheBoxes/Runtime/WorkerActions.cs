@@ -50,6 +50,37 @@ namespace PackTheBoxes
         private uint pendingReleaseRevision;
         private WarehouseSlot pendingThrowSlot;
         private float pendingPower;
+        private readonly NetworkVariable<bool> knockedDown = new();
+        private bool localKnockedDown;
+        private float recoverAt;
+
+        internal bool IsKnockedDown => standalone ? localKnockedDown : knockedDown.Value;
+
+        internal void TryKnockDown(float speed)
+        {
+            if (!HasSimulation || !settings.enableThrownItemKnockdown ||
+                speed < settings.knockdownMinSpeed || IsKnockedDown)
+                return;
+
+            recoverAt = Time.time + settings.knockdownSeconds;
+            if (standalone)
+                localKnockedDown = true;
+            else
+                knockedDown.Value = true;
+
+            EndAuthorityCharge();
+        }
+
+        private void UpdateKnockdown()
+        {
+            if (!HasSimulation || !IsKnockedDown || Time.time < recoverAt)
+                return;
+
+            if (standalone)
+                localKnockedDown = false;
+            else
+                knockedDown.Value = false;
+        }
 
         internal ShiftController Shift
         {
@@ -213,6 +244,9 @@ namespace PackTheBoxes
 
         internal void ResetForShift()
         {
+            localKnockedDown = false;
+            if (IsSpawned && IsServer)
+                knockedDown.Value = false;
             inventory.ReleaseAll(_ => { });
             EndAuthorityCharge();
             localChargeAt = -1;
@@ -549,6 +583,7 @@ namespace PackTheBoxes
 
         private void Update()
         {
+            UpdateKnockdown();
             if (!HasSimulation)
                 return;
 
@@ -838,6 +873,7 @@ namespace PackTheBoxes
                 Mathf.Lerp(0.45f, 2.2f, charge);
             inventory.RemoveSelected();
             item.Release(release, rotation, velocity, spin);
+            item.MarkThrown(this);
             Shift?.PlayWorldSound(WarehouseSound.Throw, release, Mathf.Lerp(.45f, 1f, charge));
             WorkerThrowState state = ThrowState;
             state.Phase = (byte)ThrowPhase.Released;
@@ -889,6 +925,9 @@ namespace PackTheBoxes
 
         private bool ValidAim(Vector3 origin, Vector3 direction)
         {
+            if (IsKnockedDown)
+                return false;
+
             Vector3 eye = transform.position + Vector3.up * settings.eyeHeight;
             float distanceSquared = (origin - eye).sqrMagnitude;
             float aimLength = direction.sqrMagnitude;

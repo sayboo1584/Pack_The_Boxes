@@ -188,6 +188,11 @@ namespace PackTheBoxes
                 line.root.anchorMin = new Vector2(0f, 1f - (i + 1) * height);
                 line.root.anchorMax = new Vector2(1f, 1f - i * height);
                 OrderItemCount count = itemLines[i];
+                float rowHeight = ((RectTransform)line.root.parent).rect.height * height;
+                float iconSize = Mathf.Clamp(rowHeight - 2f, 1f, 26f);
+                line.icon.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, iconSize);
+                line.icon.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, iconSize);
+                line.label.fontSize = Mathf.Min(21f, rowHeight * .85f);
                 line.Id = count.Item.id;
                 line.label.text = $"{count.Item.displayName} ×{count.Count}";
                 line.icon.sprite = count.Item.orderIcon;

@@ -68,7 +68,7 @@ namespace PackTheBoxes
             playArea = new WarehousePlayArea(settings, cargoPool);
             soloStore = new CampaignStore(settings, false);
             hostStore = new CampaignStore(settings, true);
-            menu = WarehouseMenu.Create(transform, settings, StartSolo,
+            menu = WarehouseMenu.Create(transform, settings, audioDirector, StartSolo,
                 resume => _ = ConnectAsync(null, resume), code => _ = ConnectAsync(code),
                 () => _ = CloseRoomAsync(false), StartOnlineWork, () => SetWorkMenu(false), LeaveWork, RestartCampaign);
             shop = new SupplyShopPanel(transform, settings, CloseSupplyShop);
@@ -76,7 +76,7 @@ namespace PackTheBoxes
             SetCursor(false);
         }
 
-        private Quaternion StartingHeading => Quaternion.Euler(0f, previewRotation.eulerAngles.y, 0f);
+        private Quaternion StartingHeading => Quaternion.Euler(0f, GameObject.Find("PlayerSpawn")?.transform.eulerAngles.y ?? 180f, 0f);
 
         private void StartSolo(bool resume)
         {
@@ -218,11 +218,7 @@ namespace PackTheBoxes
             if (anchor != null)
                 return anchor.transform.position;
 
-            // Use the floor below the existing scene camera until a spawn anchor is authored.
-            var from = previewPosition + Vector3.up * 0.2f;
-            return Physics.Raycast(from, Vector3.down, out var hit, 6f, ~0, QueryTriggerInteraction.Ignore)
-                ? hit.point + Vector3.up * 0.06f
-                : previewPosition - Vector3.up * (settings.eyeHeight - 0.06f);
+            return new Vector3(2.5f, 0.06f, -24f);
         }
 
         private async Task ConnectAsync(string code, bool resume = false)
@@ -251,7 +247,7 @@ namespace PackTheBoxes
                 if (!room.IsConnected)
                     throw new InvalidOperationException("The room returned without a connected local client.");
 
-                menu.ShowRoom(room.Code);
+                menu.ShowRoom(room.Code, room.IsHost);
                 if (worker != null)
                     menu.MarkWorkStarted();
                 menu.UpdatePlayerCount(room.PlayerCount, OnlineRoom.Capacity);
@@ -322,6 +318,9 @@ namespace PackTheBoxes
                 else
                     menu.UpdatePlayerCount(room.PlayerCount, OnlineRoom.Capacity);
             }
+
+            if (Input.GetKeyDown(KeyCode.Escape) && menu.CloseAudioSettingsIfOpen())
+                return;
 
             if (shop.IsOpen)
             {
@@ -409,6 +408,7 @@ namespace PackTheBoxes
         {
             RestoreShiftTime();
             workMenuOpen = false;
+
             if (shop.IsOpen)
                 shop.Hide();
             if (activeActions == null && worker == null)

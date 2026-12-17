@@ -25,6 +25,12 @@ namespace PackTheBoxes
 
         private void Awake()
         {
+            if (title != null)
+            {
+                title.enableAutoSizing = false;
+                title.fontSize *= .85f;
+            }
+
             if (leverHandle != null)
                 restingRotation = leverHandle.localRotation;
         }
@@ -75,6 +81,7 @@ namespace PackTheBoxes
                 StopCoroutine(pull);
                 pull = null;
             }
+
             if (leverHandle != null)
                 leverHandle.localRotation = restingRotation;
         }
