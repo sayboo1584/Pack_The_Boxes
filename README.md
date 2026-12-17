@@ -52,21 +52,3 @@ Unity 에디터나 Development Build에서는 솔로 기준으로 입고 후 `F9
 제한 시간이 끝나거나 마감 레버를 작동시키면 당일 매출로 결과를 판정합니다. 성공하면 다음 날 준비 단계로 넘어갑니다. 준비 중에는 상자 재고를 채우고 가방 슬롯을 확장할 수 있습니다. 협동 플레이의 목표 매출은 인원에 따라 증가합니다.
 
 솔로와 호스트 캠페인은 `Application.persistentDataPath/Campaigns`에 각각 `solo.json`과 `hosted.json`으로 저장됩니다. **근무 중 메뉴로 나간 뒤 이어하면 그날 입고 직전으로 돌아갑니다.** 보유금, 상자 재고, 주문, 가방 구매 기록을 체크포인트에서 복원합니다. [저장 파일과 검증](Assets/PackTheBoxes/Runtime/CampaignStore.cs) · [캠페인 저장과 상점](Assets/PackTheBoxes/Runtime/ShiftCampaign.cs)
-
-## 어디를 수정하면 되는지
-
-| 작업 | 파일 |
-| --- | --- |
-| 메뉴에서 솔로 시작 또는 방 만들기 | [WarehouseEntry.cs](Assets/PackTheBoxes/Runtime/WarehouseEntry.cs) |
-| 조작과 상호작용 | [LocalWorker.cs](Assets/PackTheBoxes/Runtime/LocalWorker.cs), [WorkerActions.cs](Assets/PackTheBoxes/Runtime/WorkerActions.cs) |
-| 상자 내부 판정, 봉인, 출고 | [Carton.cs](Assets/PackTheBoxes/Runtime/Carton.cs), [DeliveryOrders.cs](Assets/PackTheBoxes/Runtime/DeliveryOrders.cs) |
-| 입고 레버, 제한 시간, 할당량, 교대 전환 | [ShiftController.cs](Assets/PackTheBoxes/Runtime/ShiftController.cs) |
-| 상호작용 안내와 HUD | [WarehouseHud.cs](Assets/PackTheBoxes/Runtime/WarehouseHud.cs), [WarehouseSettings.asset](Assets/PackTheBoxes/Resources/PackTheBoxes/WarehouseSettings.asset) |
-| 협동 방 생성, 참가, 입장 허용 | [OnlineRoom.cs](Assets/PackTheBoxes/Runtime/OnlineRoom.cs) |
-
-## 이어서 할 작업
-
-1. **솔로 Day 1을 처음부터 한 번 돌립니다.** 정상 출고 시 매출 증가, 잘못된 배송지에서 오배송 표시, `F`로 봉인 재개봉, 할당량 달성 시 Day 2 전환, 미달 시 실패와 재시작, 근무 중 나간 뒤 체크포인트 복원을 확인합니다. 단축키로 넘기기 전에 상자 한 개는 손으로 포장해 보세요.
-2. **첫 주문의 조작 안내를 추가합니다.** 기존 HUD 힌트에 주문 확인, 빈 상자 놓기, 물품 담기, 봉인, 출고를 순서대로 붙입니다. 처음 해보는 사람이 별도 설명 없이 정상 출고 1건을 처리하면 완료입니다.
-3. **Day 에셋의 수치를 조정합니다.** 첫 출고까지 걸린 시간과 교대 마감 매출을 기록하고 [Day 1](Assets/PackTheBoxes/Content/Shifts/DayOne.asset)의 시간, 목표, 주문 조합부터 조정합니다. 기존 저장을 유지하면서 주문 배열 순서를 바꾸려면 저장 방식도 함께 검토합니다. 현재 체크포인트가 주문을 배열 인덱스로 저장하므로 순서를 바꾸면 이어하기에서 다른 주문을 가리킬 수 있습니다. [주문 저장과 복원](Assets/PackTheBoxes/Runtime/DeliveryOrders.cs#L76)
-4. **협동을 이어서 확인합니다.** 호스트 1명과 참가자 1명으로 방 코드 참여, 같은 상자를 동시에 집거나 봉인하는 경우, 입고 후 참여 제한, 참가자 퇴장, 호스트 이어하기를 확인합니다.
